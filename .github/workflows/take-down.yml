@@ -38,3 +38,9 @@ jobs:
           template-file: ./bicep/main.bicep
           action-on-unmanage-resources: delete
           deny-settings-mode: none
+
+      # Azure AI Foundry is soft-deleted by default. Purge it to complete the deletion.
+      # https://learn.microsoft.com/en-au/azure/ai-services/recover-purge-resources?WT.mc_id=DOP-MVP-5001655
+      - name: "Purge deleted resources"
+        run: |
+          az resource delete --ids /subscriptions/${{ secrets.AZURE_SUBSCRIPTION_ID }}/providers/Microsoft.CognitiveServices/locations/eastus2/resourceGroups/rg-mslearn-ai-agents-eastus2-001/deletedAccounts/aif-mslearn-ai-agents-eastus2-001

@@ -49,7 +49,13 @@ Get the Azure subscription ID:
 az account subscription list
 ```
 
-and then set the following as GitHub secrets
+Add a role assignment so that the service principal has permissions to purge deleted Azure AI Foundries. Use `appId` for the `--assignee` value, and set `--scope` to your Azure subscription:
+
+```bash
+az role assignment create --assignee xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx --role "Cognitive Services Contributor" --scope /subscriptions/yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy
+```
+
+Finally, set the following as GitHub secrets
 
 - `AZURE_CLIENT_ID` the Application (client) ID
 - `AZURE_TENANT_ID` the Directory (tenant) ID
