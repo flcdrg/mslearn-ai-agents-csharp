@@ -3,7 +3,6 @@ name: Build and Deploy
 on:
   push:
     branches: ["main"]
-  #pull_request:
   workflow_dispatch:
 
 jobs:
@@ -16,7 +15,7 @@ jobs:
 
     steps:
       - name: "Checkout GitHub Action"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           persist-credentials: false
 
@@ -34,7 +33,6 @@ jobs:
           type: deploymentStack
           operation: create
           name: Development
-          location: eastus2
           scope: resourceGroup
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID}}
           resource-group-name: rg-mslearn-ai-agents-eastus2-001
@@ -48,18 +46,6 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      # - name: "Run app"
-      #   run: |
-      #     # Get the endpoint and key Azure CLI
-      #     AI_SERVICE_ENDPOINT=$(az cognitiveservices account show --name cv-computer-vision-eastus-001 --resource-group rg-mslearn-ai-agents-eastus2-001 --query "properties.endpoint" --output tsv)
-
-      #     echo "Using endpoint: $AI_SERVICE_ENDPOINT"
-
-      #     AI_SERVICE_KEY=$(az cognitiveservices account keys list --name cv-computer-vision-eastus-001 --resource-group rg-mslearn-ai-agents-eastus2-001 --query "key1" -o tsv)
-      #     echo "::add-mask::$AI_SERVICE_KEY"
-
-      #     export AI_SERVICE_ENDPOINT
-      #     export AI_SERVICE_KEY
-
-      #     dotnet run Analyze.cs
-      #   working-directory: Labfiles/analyze-images
+      - name: "Build app"
+        run: dotnet build agent.cs
+        working-directory: ./Final/02-build-ai-agent

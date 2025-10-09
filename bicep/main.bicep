@@ -45,12 +45,12 @@ resource aiFoundry_project 'Microsoft.CognitiveServices/accounts/projects@2025-0
   }
 }
 
-resource modelDeployment 'Microsoft.CognitiveServices/accounts/deployments@2024-04-01-preview' = {
+resource modelDeployment 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = {
   parent: aiFoundry
   name: modelName
   sku: {
     name: 'GlobalStandard'
-    capacity: 1
+    capacity: 50
   }
   properties: {
     model: {
