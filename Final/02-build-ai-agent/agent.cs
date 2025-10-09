@@ -16,7 +16,7 @@ var model_deployment = Environment.GetEnvironmentVariable("MODEL_DEPLOYMENT_NAME
 var client = new PersistentAgentsClient(project_endpoint, new DefaultAzureCredential());
 
 // Upload the data file and create a CodeInterpreterTool
-var file = (await client.Files.UploadFileAsync("../../Labfiles/02-build-ai-agent/Python/data.txt", PersistentAgentFilePurpose.Agents)).Value;
+PersistentAgentFileInfo file = await client.Files.UploadFileAsync("../../Labfiles/02-build-ai-agent/Python/data.txt", PersistentAgentFilePurpose.Agents);
 
 // Define an agent that uses the CodeInterpreterTool
 var tool = new CodeInterpreterToolDefinition();
@@ -24,13 +24,13 @@ var tool = new CodeInterpreterToolDefinition();
 var codeInterpreter = new CodeInterpreterToolResource();
 codeInterpreter.FileIds.Add(file.Id);
 
-var agent = (await client.Administration.CreateAgentAsync(
+PersistentAgent agent = await client.Administration.CreateAgentAsync(
 model: model_deployment,
 name: "data-agent",
 instructions: "You are an AI agent that analyzes the data in the file that has been uploaded. Use Python to calculate statistical metrics as necessary.",
 tools: [tool],
 toolResources: new ToolResources() { CodeInterpreter = codeInterpreter }
-)).Value;
+);
 
 // Create a thread for the conversation
 var thread = (await client.Threads.CreateThreadAsync()).Value;
@@ -54,7 +54,7 @@ while (true)
     // Send a prompt to the agent
     await client.Messages.CreateMessageAsync(thread.Id, MessageRole.User, user_prompt);
 
-    var run = (await client.Runs.CreateRunAsync(thread, agent)).Value;
+    ThreadRun run = await client.Runs.CreateRunAsync(thread, agent);
 
     do
     {
