@@ -1,0 +1,96 @@
+// https://learn.microsoft.com/en-au/azure/ai-foundry/agents/quickstart?WT.mc_id=DOP-MVP-5001655
+
+// Need this otherwise you get 'Reflection-based serialization has been disabled for this application' when calling CreateMessageAsync
+#:property JsonSerializerIsReflectionEnabledByDefault=true
+
+// Add references
+
+using Azure.AI.Agents.Persistent;
+using Azure.Identity;
+
+var project_endpoint = Environment.GetEnvironmentVariable("PROJECT_ENDPOINT") ?? throw new InvalidOperationException("Please set the PROJECT_ENDPOINT environment variable.");
+var model_deployment = Environment.GetEnvironmentVariable("MODEL_DEPLOYMENT_NAME") ?? "gpt-4o";
+
+// Connect to the Agent client
+
+// Upload the data file and create a CodeInterpreterTool
+
+// Define an agent that uses the CodeInterpreterTool
+
+// Create a thread for the conversation
+
+// Loop until the user types 'quit'
+while (true)
+{
+    // Get input text
+    Console.Write("Enter a prompt (or 'quit' to exit): ");
+    var user_prompt = Console.ReadLine();
+    if (user_prompt?.ToLower() == "quit")
+    {
+        break;
+    }
+    if (string.IsNullOrEmpty(user_prompt))
+    {
+        Console.WriteLine("Please enter a prompt.");
+        continue;
+    }
+
+    // Send a prompt to the agent
+    await client.Messages.CreateMessageAsync(thread.Id, MessageRole.User, user_prompt);
+
+    ThreadRun run = await client.Runs.CreateRunAsync(thread, agent);
+
+    do
+    {
+        Thread.Sleep(TimeSpan.FromMilliseconds(500));
+        run = client.Runs.GetRun(thread.Id, run.Id);
+    }
+    while (run.Status == RunStatus.Queued
+    || run.Status == RunStatus.InProgress
+    || run.Status == RunStatus.RequiresAction);
+
+    // Check the run status for failures
+    if (run.Status == RunStatus.Failed)
+    {
+        Console.WriteLine($"Run failed: {run.LastError.Message}");
+        continue;
+    }
+
+    // Show the latest response from the agent
+    var messages = client.Messages.GetMessages(thread.Id, run.Id, order: ListSortOrder.Descending);
+
+    foreach (var threadMessage in messages)
+    {
+        if (threadMessage.Role == MessageRole.Agent)
+        {
+            foreach (var content in threadMessage.ContentItems)
+            {
+                if (content is MessageTextContent textContent)
+                {
+                    Console.WriteLine($"Agent: {textContent.Text}");
+                }
+            }
+            break;
+        }
+    }
+}
+
+// Get the conversation history
+Console.WriteLine();
+Console.WriteLine("Conversation Log:");
+var allMessages = client.Messages.GetMessages(thread.Id, order: ListSortOrder.Ascending);
+
+foreach (var threadMessage in allMessages)
+{
+    foreach (var content in threadMessage.ContentItems)
+    {
+        if (content is MessageTextContent textContent)
+        {
+            Console.WriteLine($"{threadMessage.Role}: {textContent.Text}");
+        }
+    }
+}
+
+// Clean up
+client.Threads.DeleteThread(thread.Id);
+client.Administration.DeleteAgent(agent.Id);

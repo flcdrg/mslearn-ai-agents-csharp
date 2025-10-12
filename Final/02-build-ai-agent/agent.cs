@@ -3,9 +3,10 @@
 // Need this otherwise you get 'Reflection-based serialization has been disabled for this application' when calling CreateMessageAsync
 #:property JsonSerializerIsReflectionEnabledByDefault=true
 
+// begin-snippet: 02-add-references
 #:package Azure.Identity@1.17.0
 #:package Azure.AI.Agents.Persistent@1.1.0
-
+// end-snippet
 using Azure.AI.Agents.Persistent;
 using Azure.Identity;
 
@@ -13,12 +14,17 @@ var project_endpoint = Environment.GetEnvironmentVariable("PROJECT_ENDPOINT") ??
 var model_deployment = Environment.GetEnvironmentVariable("MODEL_DEPLOYMENT_NAME") ?? "gpt-4o";
 
 // Connect to the Agent client
+// begin-snippet: 02-connect-to-agent-client
 var client = new PersistentAgentsClient(project_endpoint, new DefaultAzureCredential());
+// end-snippet
 
 // Upload the data file and create a CodeInterpreterTool
+// begin-snippet: 02-upload-data-file
 PersistentAgentFileInfo file = await client.Files.UploadFileAsync("../../Labfiles/02-build-ai-agent/Python/data.txt", PersistentAgentFilePurpose.Agents);
+// end-snippet
 
 // Define an agent that uses the CodeInterpreterTool
+// begin-snippet: 02-define-agent
 var tool = new CodeInterpreterToolDefinition();
 
 var codeInterpreter = new CodeInterpreterToolResource();
@@ -31,9 +37,12 @@ instructions: "You are an AI agent that analyzes the data in the file that has b
 tools: [tool],
 toolResources: new ToolResources() { CodeInterpreter = codeInterpreter }
 );
+// end-snippet
 
 // Create a thread for the conversation
+// begin-snippet: 02-create-thread
 var thread = (await client.Threads.CreateThreadAsync()).Value;
+// end-snippet
 
 // Loop until the user types 'quit'
 while (true)
@@ -52,9 +61,11 @@ while (true)
     }
 
     // Send a prompt to the agent
+    // begin-snippet: 02-send-prompt-to-agent
     await client.Messages.CreateMessageAsync(thread.Id, MessageRole.User, user_prompt);
 
     ThreadRun run = await client.Runs.CreateRunAsync(thread, agent);
+    // end-snippet
 
     do
     {
@@ -66,13 +77,16 @@ while (true)
     || run.Status == RunStatus.RequiresAction);
 
     // Check the run status for failures
+    // begin-snippet: 02-check-run-status
     if (run.Status == RunStatus.Failed)
     {
         Console.WriteLine($"Run failed: {run.LastError.Message}");
         continue;
     }
+    // end-snippet
 
     // Show the latest response from the agent
+    // begin-snippet: 02-show-latest-response
     var messages = client.Messages.GetMessages(thread.Id, run.Id, order: ListSortOrder.Descending);
 
     foreach (var threadMessage in messages)
@@ -89,9 +103,11 @@ while (true)
             break;
         }
     }
+    // end-snippet
 }
 
 // Get the conversation history
+// begin-snippet: 02-get-conversation-history
 Console.WriteLine();
 Console.WriteLine("Conversation Log:");
 var allMessages = client.Messages.GetMessages(thread.Id, order: ListSortOrder.Ascending);
@@ -106,7 +122,10 @@ foreach (var threadMessage in allMessages)
         }
     }
 }
+// end-snippet
 
 // Clean up
+// begin-snippet: 02-clean-up
 client.Threads.DeleteThread(thread.Id);
 client.Administration.DeleteAgent(agent.Id);
+// end-snippet
