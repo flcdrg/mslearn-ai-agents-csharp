@@ -46,6 +46,14 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: "Build app"
+      - name: "Build app - 02-build-ai-agent"
         run: dotnet build agent.cs
         working-directory: ./Final/02-build-ai-agent
+
+      - name: "Build app - 03-agent-custom-functions"
+        run: dotnet build agent.cs
+        working-directory: ./Final/03b-build-multi-agent-solution
+
+      - name: "Build app - 03b-build-multi-agent-solution"
+        run: dotnet build agent.cs
+        working-directory: ./Final/03b-build-multi-agent-solution

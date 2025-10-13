@@ -1,6 +1,8 @@
 # Develop AI Agents in Azure (C# edition)
 
-This is a C# implementation of [mslearn-ai-agents](), which is used as part of the Microsoft Learn [Develop AI agents on Azure](https://learn.microsoft.com/training/paths/develop-ai-agents-on-azure/?WT.mc_id=DOP-MVP-5001655) learning path.
+This is a C# implementation of [mslearn-ai-agents](https://github.com/MicrosoftLearning/mslearn-ai-agents), which is used as part of the Microsoft Learn [Develop AI agents on Azure](https://learn.microsoft.com/training/paths/develop-ai-agents-on-azure/?WT.mc_id=DOP-MVP-5001655) learning path.
+
+The C# code takes advantage of [.NET 10 file-based apps](https://devblogs.microsoft.com/dotnet/announcing-dotnet-run-app/?WT.mc_id=DOP-MVP-5001655). You will need the latest .NET 10 SDK installed.
 
 The exercises in this repo are designed to provide you with a hands-on learning experience in which you'll explore common tasks that developers perform when building AI agents on Microsoft Azure.
 
