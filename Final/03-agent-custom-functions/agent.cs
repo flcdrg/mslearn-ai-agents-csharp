@@ -1,8 +1,5 @@
 // https://learn.microsoft.com/en-au/azure/ai-foundry/agents/quickstart?WT.mc_id=DOP-MVP-5001655
 
-// Need this otherwise you get 'Reflection-based serialization has been disabled for this application' when calling CreateMessageAsync
-#:property JsonSerializerIsReflectionEnabledByDefault=true
-
 // begin-snippet: 03-add-references
 #:package Azure.Identity@1.17.0
 #:package Azure.AI.OpenAI@2.1.0
@@ -51,9 +48,7 @@ AIAgent agent = client.CreateAIAgent(
             Tools = [AIFunctionFactory.Create(GetWeather)]
         }
     }
-    );
-
-
+);
 // end-snippet
 
 // Create a thread for the conversation
@@ -83,7 +78,7 @@ while (true)
     // end-snippet
 
     // Show the latest response from the agent
-    // begin-snippet: 02-show-latest-response
+    // begin-snippet: 03-show-latest-response
     Console.WriteLine(update);
     // end-snippet
 }
@@ -97,4 +92,3 @@ if (chatHistory is not null)
         Console.WriteLine($"{message.Role}: {message.Text}");
     }
 // end-snippet
-
